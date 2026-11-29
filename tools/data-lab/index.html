@@ -948,6 +948,11 @@ body { margin: 0; padding: var(--space-5); }
   .cs-num-table td.n, .cs-num-table th.n { text-align:end; white-space:nowrap; font-variant-numeric: tabular-nums; }
   .cs-num-table thead th { inline-size:auto; color: var(--ink-muted); font-size:13px; }
   .cs-scroll { overflow-x:auto; }
+  .cs-code-cta { display:flex; flex-wrap:wrap; gap: var(--space-3); margin-block-start: var(--space-5); }
+  .cs-code-cta .nd-btn, .sc-cta .nd-btn { min-block-size:44px; }
+  .cs-sql { margin-block: var(--space-4) var(--space-6); max-inline-size: 68ch; }
+  .cs-sql > summary { cursor:pointer; font-size:15px; font-weight:600; color: var(--ink); min-block-size:44px; display:flex; align-items:center; }
+  .cs-sql pre { margin:0; padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface-sunken); border:1px solid var(--border); overflow-x:auto; font: 13px/20px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); text-align:left; }
   .cs-note { padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface-sunken); font-size:15px; line-height:24px; color: var(--ink); max-inline-size: 68ch; }
 </style>
 <div class="nd-landing">
@@ -969,6 +974,10 @@ body { margin: 0; padding: var(--space-5); }
         <div><dt>נבנה עם</dt><dd>BigQuery, dbt, Python (Colab), Claude</dd></div>
         <div><dt>דאטה</dt><dd>סינתטי, נבנה לדמות אפליקציית מנויים (204K משתמשים, 2025)</dd></div>
       </dl>
+      <div class="cs-code-cta">
+        <a class="nd-btn nd-btn--primary" href="https://github.com/nimrodv10-arch/nimrod-showcase/tree/main/tools/data-lab/code" target="_blank" rel="noopener">לראות את הקוד ב-GitHub</a>
+        <a class="nd-btn nd-btn--secondary" href="https://colab.research.google.com/github/nimrodv10-arch/nimrod-showcase/blob/main/tools/data-lab/code/nb1_attribution_incrementality_ltv.ipynb" target="_blank" rel="noopener">להריץ בעצמכם ב-Colab</a>
+      </div>
     </header>
 
     <dl class="cs-kpis" aria-label="תוצאות עיקריות">
@@ -984,10 +993,26 @@ body { margin: 0; padding: var(--space-5); }
     <h2 class="sc-section">איך זה עובד</h2>
     <ol class="cs-flow fx-reveal">
       <li><b>BigQuery</b><span>4 טבלאות: 204K משתמשים, 385K נגיעות שיווקיות, 231K תשלומים, הוצאה יומית</span></li>
-      <li><b>dbt</b><span>מודלי staging שמנקים שמות ערוצים לא אחידים, ובדיקות איכות דאטה</span></li>
-      <li><b>Python</b><span>Attribution, ניסוי geo holdout, Difference-in-Differences, LTV לפי cohort, power</span></li>
+      <li><b>dbt</b><span>מודלי staging ב-SQL שמנקים את הטבלאות (למשל שמות ערוצים לא אחידים), ובדיקת איכות דאטה</span></li>
+      <li><b>Python</b><span>הניתוח עצמו: Attribution, ניסוי geo holdout, Difference-in-Differences, LTV לפי cohort, power</span></li>
       <li class="cs-me"><b>סוכן AI</b><span>Python מחשב את העובדות, Claude כותב מהן המלצה. הוא לא מחשב כלום בעצמו</span></li>
     </ol>
+
+    <details class="cs-sql">
+      <summary>דוגמה מה-dbt: ניקוי שמות הערוצים ובדיקת האיכות</summary>
+      <pre dir="ltr"><code>-- stg_touchpoints.sql: "Meta", "meta ", "META" → meta
+SELECT
+  user_id,
+  CAST(touch_ts AS TIMESTAMP) AS touch_ts,
+  LOWER(REPLACE(TRIM(channel), ' ', '_')) AS channel
+FROM {{ source('secureapp', 'touchpoints') }}
+
+# _staging.yml: every user appears once, never empty
+- name: stg_users
+  columns:
+    - name: user_id
+      tests: [unique, not_null]</code></pre>
+    </details>
 
     <h2 class="sc-section">Attribution: המודל משנה את התשובה</h2>
     <figure class="cs-fig fx-reveal">
@@ -1021,7 +1046,7 @@ body { margin: 0; padding: var(--space-5); }
         </tbody>
       </table>
     </div>
-    <p class="cs-p cs-muted">Cohorts של ינואר עד יוני 2025. חלון של 180 יום מקטין את ה-LTV, ולכן ההשוואה בין הערוצים חשובה יותר מהיחס עצמו. זמן ההחזר של TikTok יותר מכפול מזה של Google.</p>
+    <p class="cs-p cs-muted">Cohorts של ינואר עד יוני 2025. לכן ה-CAC של Meta כאן ($92, אמיתי $119) נמוך מעט מה-$97 ($125) שלמעלה, שמחושב על כל השנה. חלון של 180 יום מקטין את ה-LTV, ולכן ההשוואה בין הערוצים חשובה יותר מהיחס עצמו. זמן ההחזר של TikTok יותר מכפול מזה של Google.</p>
 
     <h2 class="sc-section">Experiment Analyst Agent</h2>
     <p class="cs-p">סוכן שמקבל תוצאות A/B test ובודק אותן לפי הסדר שאנליסט בכיר עובד בו. הניסוי: paywall שמציג קודם מנוי שנתי (B) מול חודשי (A), כ-41 אלף משתמשים.</p>
@@ -1051,13 +1076,13 @@ body { margin: 0; padding: var(--space-5); }
     <section class="nd-highlight sc-final">
       <div>
         <h2 class="nd-highlight__title">רוצים לראות את המחברות והסוכן רצים בשיחה?</h2>
-        <p>אשמח להראות.</p>
+        <p>אשמח להראות. הקוד והדאטה פתוחים ב-GitHub.</p>
       </div>
-      <div class="sc-cta"><a class="nd-btn sc-final__btn" href="https://linkedin.com/in/nimrod-vassal" target="_blank" rel="noopener">לשלוח לי הודעה בלינקדאין</a></div>
+      <div class="sc-cta"><a class="nd-btn sc-final__btn" href="https://linkedin.com/in/nimrod-vassal" target="_blank" rel="noopener">לשלוח לי הודעה בלינקדאין</a> <a class="nd-btn nd-btn--secondary" href="https://github.com/nimrodv10-arch/nimrod-showcase/tree/main/tools/data-lab/code" target="_blank" rel="noopener">לקוד ב-GitHub</a></div>
     </section>
 
     <footer class="sc-foot">
-      <span>נבנה עם Claude. דאטה סינתטי, התוצאות מההרצות שלי, נכון ל-25.11.2026.</span>
+      <span>נבנה עם Claude. דאטה סינתטי, התוצאות מההרצות שלי, נכון ל-29.11.2026.</span>
       <a href="../../">לכל הכלים</a>
     </footer>
   </main>

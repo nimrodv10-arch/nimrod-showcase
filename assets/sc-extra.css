@@ -472,3 +472,10 @@ button.nd-btn { cursor: pointer; font: inherit; }
 [dir="ltr"] .sc-cv__x { float: right; }
 [dir="ltr"] .sc-fabs, [dir="ltr"] .sc-a11y { inset-inline-start: auto; inset-inline-end: 16px; }
 .sc-hline { margin-block-end: 28px !important; }
+
+/* 29.11: AI section with 4 items = 2x2 grid */
+@media (min-width: 768px) {
+  .sc-ai:has(> li:nth-child(4)) { grid-template-columns: repeat(2, minmax(0,1fr)); row-gap: 28px !important; }
+  .sc-ai:has(> li:nth-child(4)) > li:nth-child(odd) { padding-inline-start: 0 !important; }
+  .sc-ai:has(> li:nth-child(4)) > li:nth-child(odd)::before { content: none; }
+}
