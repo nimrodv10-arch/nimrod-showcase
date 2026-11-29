@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: secureapp
+    schema: secureapp
+    tables:
+      - name: users
+      - name: payments
+      - name: touchpoints
+      - name: spend_daily
